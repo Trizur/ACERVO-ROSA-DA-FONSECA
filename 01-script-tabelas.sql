@@ -9,7 +9,8 @@ DROP TABLE IF EXISTS
     alteracao, moderacao, consentimento_uso, consentimento,
     classifica, fundamenta, vinculo, cita, passa_se_em, participa,
     ocorre_em, relato, documento, manifestacao, personagem, local,
-    registro, narrador, fonte, categoria, usuario
+    registro, narrador, fonte, categoria,
+    administrador, historiador, curador, colaborador, usuario
 CASCADE;
 
 -- ---------------------------------------------------------------------
@@ -25,27 +26,24 @@ CREATE TABLE usuario (
     status_conta VARCHAR(10)  NOT NULL DEFAULT 'Ativa',
 
     CONSTRAINT ck_usuario_status
-        CHECK (status_conta IN ('Ativa', 'Inativa', 'Banida')),
-    -- Documento que justifica o cargo e obrigatorio para o historiador
-    CONSTRAINT ck_usuario_documento
-        CHECK (perfil <> 'Historiador' OR documento_cargo IS NOT NULL)
+        CHECK (status_conta IN ('Ativa', 'Inativa', 'Banida'))
 );
 
 CREATE TABLE colaborador (
-	id INTEGER PRIMARY KEY REFERENCES TO usuario(id) ON DELETE CASCADE
+	id INTEGER PRIMARY KEY REFERENCES usuario(id) ON DELETE CASCADE
 );
 
 CREATE TABLE curador (
-	id INTEGER PRIMARY KEY REFERENCES TO usuario(id) ON DELETE CASCADE
+	id INTEGER PRIMARY KEY REFERENCES usuario(id) ON DELETE CASCADE
 );
 
 CREATE TABLE historiador (
-	id INTEGER PRIMARY KEY REFERENCES TO curador(id) ON DELETE CASCADE,
+	id INTEGER PRIMARY KEY REFERENCES curador(id) ON DELETE CASCADE,
 	documento_cargo VARCHAR(200) NOT NULL
 );
 
 CREATE TABLE administrador (
-	id INTEGER PRIMARY KEY REFERENCES TO id(curador) ON DELETE CASCADE
+	id INTEGER PRIMARY KEY REFERENCES curador(id) ON DELETE CASCADE
 );
 
 CREATE TABLE narrador (
@@ -103,14 +101,14 @@ CREATE TABLE local (
     latitude            NUMERIC(9,6),
     longitude           NUMERIC(9,6),
 	estado_conservacao  VARCHAR(60),
-	CONSTRAINT ck_local_altitude  CHECK (altitude BETWEEN -500 AND 9000)
+	CONSTRAINT ck_local_altitude  CHECK (altitude BETWEEN -500 AND 9000),
     CONSTRAINT ck_local_latitude  CHECK (latitude  BETWEEN -90  AND 90),
     CONSTRAINT ck_local_longitude CHECK (longitude BETWEEN -180 AND 180),
     -- coordenadas: ou as duas ou nenhuma, como são originadas de atributo composto, existem juntas
     CONSTRAINT ck_local_coordenadas
-        CHECK ((latitude IS NULL) = (longitude IS NULL))
+        CHECK ((latitude IS NULL) = (longitude IS NULL)),
 	CONSTRAINT ck_local_altitude_coord
-    	CHECK (altitude IS NULL OR latitude IS NOT NULL),
+    	CHECK (altitude IS NULL OR latitude IS NOT NULL)
 );
 
 CREATE TABLE personagem (
