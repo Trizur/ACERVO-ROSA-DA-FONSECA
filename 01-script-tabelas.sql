@@ -15,40 +15,20 @@ CASCADE;
 -- ---------------------------------------------------------------------
 -- USUARIO
 -- Especializacao (Colaborador / Curador -> Historiador e Administrador)
--- mapeada em uma unica tabela, identificada pelo atributo perfil.
+-- mapeada tabelas diferentes, colaborador e curador.
 -- ---------------------------------------------------------------------
 CREATE TABLE usuario (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(120) NOT NULL,
     email VARCHAR(160) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
-    perfil VARCHAR(15)  NOT NULL DEFAULT 'Colaborador',
     status_conta VARCHAR(10)  NOT NULL DEFAULT 'Ativa',
-    
-	-- Condição de participação: total e disjunta
-    CONSTRAINT ck_usuario_perfil
-        CHECK (perfil IN ('Colaborador', 'Historiador', 'Administrador')),
+
     CONSTRAINT ck_usuario_status
         CHECK (status_conta IN ('Ativa', 'Inativa', 'Banida')),
     -- Documento que justifica o cargo e obrigatorio para o historiador
     CONSTRAINT ck_usuario_documento
-        CHECK (perfil <> 'Historiador' OR documento_cargo IS NOT NULL),
-    -- Permite que Moderacao e Alteracao referenciem (id, perfil)
-    CONSTRAINT uq_usuario_id_perfil UNIQUE (id, perfil)
-);
-
-CREATE TABLE usuario (
-    id				SERIAL PRIMARY KEY,
-    nome			VARCHAR(120) NOT NULL,
-    email			VARCHAR(160) NOT NULL UNIQUE,
-    senha			VARCHAR(255) NOT NULL,
-    perfil			VARCHAR(15)  NOT NULL DEFAULT 'Colaborador',
-    status_conta	VARCHAR(10)  NOT NULL DEFAULT 'Ativa',
-	-- Condição de participação: total e disjunta
-    CONSTRAINT ck_usuario_perfil
-        CHECK (perfil IN ('Colaborador', 'Historiador', 'Administrador')),
-    CONSTRAINT ck_usuario_status
-        CHECK (status_conta IN ('Ativa', 'Inativa', 'Banida')),
+        CHECK (perfil <> 'Historiador' OR documento_cargo IS NOT NULL)
 );
 
 CREATE TABLE colaborador (
@@ -126,7 +106,6 @@ CREATE TABLE local (
 	CONSTRAINT ck_local_altitude  CHECK (altitude BETWEEN -500 AND 9000)
     CONSTRAINT ck_local_latitude  CHECK (latitude  BETWEEN -90  AND 90),
     CONSTRAINT ck_local_longitude CHECK (longitude BETWEEN -180 AND 180),
-	CONSTRAIN
     -- coordenadas: ou as duas ou nenhuma, como são originadas de atributo composto, existem juntas
     CONSTRAINT ck_local_coordenadas
         CHECK ((latitude IS NULL) = (longitude IS NULL))
@@ -226,8 +205,8 @@ CREATE TABLE ocorre_em (
 );
 
 CREATE TABLE vinculo (
-    id_registro_origem   INTEGER NOT NULL REFERENCES registro(id) ON DELETE CASCADE,
-    id_registro_destino  INTEGER NOT NULL REFERENCES registro(id) ON DELETE CASCADE,
+    id_registro_origem   INTEGER NOT NULL REFERENCES registro(id),
+    id_registro_destino  INTEGER NOT NULL REFERENCES registro(id),
     tipo_relacao         VARCHAR(40) NOT NULL,
     descricao            TEXT,
     PRIMARY KEY (id_registro_origem, id_registro_destino, tipo_relacao),
@@ -246,13 +225,13 @@ CREATE TABLE consentimento (
     data_registro   DATE        NOT NULL DEFAULT CURRENT_DATE,
     data_revogacao  DATE,
     forma_registro  VARCHAR(40) NOT NULL,
-    id_relato       INTEGER NOT NULL REFERENCES relato(id_relato) ON DELETE CASCADE,     -- Possui (N:1) com relato
-    id_usuario      INTEGER NOT NULL REFERENCES usuario id) ON DELETE CASCADE,           -- Registra (N:1) com usuário
+    id_relato       INTEGER NOT NULL REFERENCES relato(id_relato) ON DELETE CASCADE, -- Possui (N:1) com relato
+    id_usuario      INTEGER NOT NULL REFERENCES usuario (id) ON DELETE CASCADE, -- Registra (N:1) com usuário
     CONSTRAINT ck_consentimento_datas
         CHECK (data_revogacao IS NULL OR data_revogacao >= data_registro)
 );
 
-
+-- Garante que cada relato tenha no máximo um consentimento válido por vez.
 CREATE UNIQUE INDEX uq_consentimento_valido
     ON consentimento (id_relato) WHERE data_revogacao IS NULL;
 
@@ -270,32 +249,26 @@ CREATE TABLE consentimento_uso (
 -- historiador ou administrador modera, e que so historiador altera.
 -- ---------------------------------------------------------------------
 CREATE TABLE moderacao (
-    id_curador     INTEGER     NOT NULL REFERENCES TO curador(id) ON DELETE CASCADE,
-    perfil_curador VARCHAR(15) NOT NULL REFERENCES TO usuario(perfil),
-    id_registro    INTEGER     NOT NULL REFERENCES registro(id) ON DELETE CASCADE,
+    id_curador     INTEGER     NOT NULL REFERENCES curador(id),
+    id_registro    INTEGER     NOT NULL REFERENCES registro(id),
     data_hora      TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
     decisao        VARCHAR(10) NOT NULL,
     justificativa  TEXT,
     PRIMARY KEY (id_curador, id_registro, data_hora),
-    FOREIGN KEY (id_curador, perfil_curador) REFERENCES usuario (id, perfil),
-    CONSTRAINT ck_moderacao_perfil
-        CHECK (perfil_curador IN ('Historiador', 'Administrador')),
     CONSTRAINT ck_moderacao_decisao
         CHECK (decisao IN ('Aprovado', 'Rejeitado')),
-    -- a rejeicao exige justificativa
+    -- a rejeição exige justificativa
     CONSTRAINT ck_moderacao_justificativa
         CHECK (decisao = 'Aprovado' OR justificativa IS NOT NULL)
 );
 
 CREATE TABLE alteracao (
-    id_historiador     INTEGER     NOT NULL REFERENCES TO historiador(id),
-    perfil_historiador VARCHAR(15) NOT NULL DEFAULT 'Historiador',
-    id_registro        INTEGER     NOT NULL REFERENCES registro (id),
-    data_hora          TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    acao               VARCHAR(10) NOT NULL,
-    justificativa      TEXT        NOT NULL,
+    id_historiador  INTEGER     NOT NULL REFERENCES historiador(id),
+    id_registro     INTEGER     NOT NULL REFERENCES registro(id),
+    data_hora       TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    acao            VARCHAR(10) NOT NULL,
+    justificativa   TEXT        NOT NULL,
     PRIMARY KEY (id_historiador, id_registro, data_hora),
-    FOREIGN KEY (id_historiador, perfil_historiador) REFERENCES usuario (id, perfil),
-    CONSTRAINT ck_alteracao_perfil CHECK (perfil_historiador = 'Historiador'),
-    CONSTRAINT ck_alteracao_acao CHECK (acao IN ('Edicao', 'Exclusao'))
+    CONSTRAINT ck_alteracao_acao
+        CHECK (acao IN ('Edicao', 'Exclusao'))
 );
