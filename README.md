@@ -40,8 +40,8 @@ Certifique-se de ter instalados em sua máquina:
 
 #### 1. Clonar o repositório
 ```bash
-git clone <https://github.com/Trizur/ACERVO-ROSA-DA-FONSECA.git>
-cd <pasta do repositório>
+git clone https://github.com/Trizur/ACERVO-ROSA-DA-FONSECA.git
+cd pasta do repositório
 ```
 
 #### 2. Criar o banco no PostgreSQL
