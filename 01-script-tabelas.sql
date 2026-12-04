@@ -166,7 +166,7 @@ CREATE TABLE fundamenta (
 
 --  Entre registro e categoria
 CREATE TABLE classifica (
-    id_categoria  INTEGER NOT NULL REFERENCES categoria(id) ON DELETE CASCADE,
+    id_categoria  INTEGER NOT NULL REFERENCES categoria(id),
     id_registro   INTEGER NOT NULL REFERENCES registro(id) ON DELETE CASCADE,
     PRIMARY KEY (id_categoria, id_registro)
 );
