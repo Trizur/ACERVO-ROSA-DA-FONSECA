@@ -96,7 +96,7 @@ panel serve CRUD-categoria.ipynb --autoreload --show
 O navegador abre em `http://localhost:5006/CRUD-<tabela>`. Para parar o servidor, use `Ctrl+C`. O processo é o mesmo para qualquer tabela.
 
 #### Quem fez qual tela
-| Integrante | Tabela | Arquivo |
+| Responsável | Tabela | Arquivo |
 |---|---|---|
 | Ana Beatriz Pereira Capistrano | `<tabela>` | `python/CRUD-<tabela>.ipynb` |
 | Milena de Sousa Mesquita | `<tabela>` | `python/CRUD-categoria.ipynb` |
