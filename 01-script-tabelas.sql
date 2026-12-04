@@ -243,7 +243,7 @@ CREATE TABLE consentimento_uso (
 
 -- ---------------------------------------------------------------------
 -- MODERACAO e ALTERACAO (entidades fracas de Curador/Historiador e Registro)
--- A chave estrangeira composta (id, perfil) garante, sem gatilho, que so
+-- A chave estrangeira id garante, sem gatilho, que so
 -- historiador ou administrador modera, e que so historiador altera.
 -- ---------------------------------------------------------------------
 CREATE TABLE moderacao (
