@@ -159,7 +159,7 @@ CREATE TABLE relato (
 
 -- Entre registro e fonte
 CREATE TABLE fundamenta (
-    id_fonte     INTEGER NOT NULL REFERENCES fonte(id) ON DELETE CASCADE,
+    id_fonte     INTEGER NOT NULL REFERENCES fonte(id),
     id_registro  INTEGER NOT NULL REFERENCES registro(id) ON DELETE CASCADE,
     PRIMARY KEY (id_fonte, id_registro)
 );
@@ -180,7 +180,7 @@ CREATE TABLE cita (
 
 -- Entre Personagem e Manifestação
 CREATE TABLE participa (
-    id_personagem    INTEGER NOT NULL REFERENCES personagem(id_personagem) ON DELETE CASCADE,
+    id_personagem    INTEGER NOT NULL REFERENCES personagem(id_personagem),
     id_manifestacao  INTEGER NOT NULL REFERENCES manifestacao(id_manifestacao) ON DELETE CASCADE,
     papel            VARCHAR(12) NOT NULL,
     PRIMARY KEY (id_personagem, id_manifestacao, papel),
@@ -197,7 +197,7 @@ CREATE TABLE passa_se_em (
 
 -- Entre local e manifestação
 CREATE TABLE ocorre_em (
-    id_local         INTEGER NOT NULL REFERENCES local(id_local) ON DELETE CASCADE,
+    id_local         INTEGER NOT NULL REFERENCES local(id_local),
     id_manifestacao  INTEGER NOT NULL REFERENCES manifestacao(id_manifestacao) ON DELETE CASCADE,
     PRIMARY KEY (id_local, id_manifestacao)
 );
@@ -224,7 +224,7 @@ CREATE TABLE consentimento (
     data_revogacao  DATE,
     forma_registro  VARCHAR(40) NOT NULL,
     id_relato       INTEGER NOT NULL REFERENCES relato(id_relato) ON DELETE CASCADE, -- Possui (N:1) com relato
-    id_usuario      INTEGER NOT NULL REFERENCES usuario (id) ON DELETE CASCADE, -- Registra (N:1) com usuário
+    id_usuario      INTEGER NOT NULL REFERENCES usuario (id), -- Registra (N:1) com usuário
     CONSTRAINT ck_consentimento_datas
         CHECK (data_revogacao IS NULL OR data_revogacao >= data_registro)
 );

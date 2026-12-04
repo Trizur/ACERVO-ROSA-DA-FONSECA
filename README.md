@@ -24,8 +24,8 @@ A aplicação atua como um acervo digital comunitário e colaborativo, preenchen
 │   └── .gitignore
 ├── README.md
 └── sql/
-    ├── 01-script-tabelas.sql    # criação das tabelas e restrições
-    └── 02-seed.sql              # povoamento das tabelas
+    ├── 01-script.sql   # criação das tabelas e restrições
+    └── 02-seed.sql     # povoamento das tabelas
 ```
 
 ## Como instalar
@@ -41,7 +41,7 @@ Certifique-se de ter instalados em sua máquina:
 #### 1. Clonar o repositório
 ```bash
 git clone https://github.com/Trizur/ACERVO-ROSA-DA-FONSECA.git
-cd pasta do repositório
+cd ROSA-DA-FONSECA
 ```
 
 #### 2. Criar o banco no PostgreSQL
