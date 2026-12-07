@@ -16,7 +16,7 @@ CASCADE;
 -- ---------------------------------------------------------------------
 -- USUARIO
 -- Especializacao (Colaborador / Curador -> Historiador e Administrador)
--- mapeada tabelas diferentes, colaborador e curador.
+-- Especialização (Colaborador / Curador → Historiador e Administrador) mapeada em tabelas separadas, uma por subclasse (superclasse + subclasses)
 -- ---------------------------------------------------------------------
 CREATE TABLE usuario (
     id SERIAL PRIMARY KEY,
@@ -45,6 +45,9 @@ CREATE TABLE historiador (
 CREATE TABLE administrador (
 	id INTEGER PRIMARY KEY REFERENCES curador(id) ON DELETE CASCADE
 );
+
+-- Ajusta a sequência para o CRUD continuar a partir do id 10
+SELECT setval('usuario_id_seq', (SELECT MAX(id) FROM usuario));
 
 CREATE TABLE narrador (
     id		SERIAL PRIMARY KEY,
@@ -159,29 +162,33 @@ CREATE TABLE relato (
 
 -- Entre registro e fonte
 CREATE TABLE fundamenta (
-    id_fonte     INTEGER NOT NULL REFERENCES fonte(id),
-    id_registro  INTEGER NOT NULL REFERENCES registro(id) ON DELETE CASCADE,
+    id_fonte     INTEGER NOT NULL REFERENCES fonte(id), -- Sem ON DELETE CASCADE, para que não apague outros registros com esse id
+    id_registro  INTEGER NOT NULL REFERENCES registro(id) ON DELETE CASCADE, -- Se registro for apagado, é deletado
     PRIMARY KEY (id_fonte, id_registro)
 );
 
 --  Entre registro e categoria
 CREATE TABLE classifica (
-    id_categoria  INTEGER NOT NULL REFERENCES categoria(id),
+    id_categoria  INTEGER NOT NULL REFERENCES categoria(id), -- Sem ON DELETE CASCADE, para que não apague outros registros com esse id
     id_registro   INTEGER NOT NULL REFERENCES registro(id) ON DELETE CASCADE,
     PRIMARY KEY (id_categoria, id_registro)
 );
 
 -- Entre Personagem e Relato
 CREATE TABLE cita (
+    -- CASCADE: a lista de personagens citados pertence ao relato. Se o relato for apagado, a ligação some junto.
     id_relato      INTEGER NOT NULL REFERENCES relato(id_relato) ON DELETE CASCADE,
+    -- Sem CASCADE (RESTRICT): o personagem é compartilhado por vários relatos, o banco impede apagá-lo enquanto for citado.
     id_personagem  INTEGER NOT NULL REFERENCES personagem(id_personagem),
     PRIMARY KEY (id_relato, id_personagem)
 );
 
 -- Entre Personagem e Manifestação
 CREATE TABLE participa (
-    id_personagem    INTEGER NOT NULL REFERENCES personagem(id_personagem),
-    id_manifestacao  INTEGER NOT NULL REFERENCES manifestacao(id_manifestacao) ON DELETE CASCADE,
+    -- Sem CASCADE (RESTRICT): o personagem pode participar de várias manifestações, não pode ser apagado enquanto participar de alguma.
+    id_personagem INTEGER NOT NULL REFERENCES personagem(id_personagem),
+    -- CASCADE: a lista de participantes pertence à manifestação; se ela for apagada, as participações somem junto.
+    id_manifestacao INTEGER NOT NULL REFERENCES manifestacao(id_manifestacao) ON DELETE CASCADE,
     papel            VARCHAR(12) NOT NULL,
     PRIMARY KEY (id_personagem, id_manifestacao, papel),
     CONSTRAINT ck_participa_papel
@@ -190,19 +197,24 @@ CREATE TABLE participa (
 
 -- Entre local e relato
 CREATE TABLE passa_se_em (
+    -- CASCADE: o local onde o relato se passa é um detalhe do relato, se o relato for apagado, a ligação some junto.
     id_relato  INTEGER NOT NULL REFERENCES relato (id_relato) ON DELETE CASCADE,
+    -- Sem CASCADE (RESTRICT): o local é compartilhado por vários relatos; não pode ser apagado enquanto algum relato se passar nele.
     id_local   INTEGER NOT NULL REFERENCES local (id_local),
     PRIMARY KEY (id_relato, id_local)
 );
 
 -- Entre local e manifestação
 CREATE TABLE ocorre_em (
-    id_local         INTEGER NOT NULL REFERENCES local(id_local),
-    id_manifestacao  INTEGER NOT NULL REFERENCES manifestacao(id_manifestacao) ON DELETE CASCADE,
+    -- Sem CASCADE (RESTRICT): o local pode sediar várias manifestações; não pode ser apagado enquanto alguma ocorrer nele.
+    id_local            INTEGER NOT NULL REFERENCES local(id_local),
+    -- CASCADE: o local de ocorrência é um detalhe da manifestação, se ela for apagada, a ligação some junto.
+    id_manifestacao     INTEGER NOT NULL REFERENCES manifestacao(id_manifestacao) ON DELETE CASCADE,
     PRIMARY KEY (id_local, id_manifestacao)
 );
 
 CREATE TABLE vinculo (
+    -- Sem CASCADE nos dois lados (RESTRICT): vínculos são curados manualmente; um registro vinculado não pode ser apagado sem tratar o vínculo antes.
     id_registro_origem   INTEGER NOT NULL REFERENCES registro(id),
     id_registro_destino  INTEGER NOT NULL REFERENCES registro(id),
     tipo_relacao         VARCHAR(40) NOT NULL,
@@ -221,21 +233,28 @@ CREATE TABLE vinculo (
 CREATE TABLE consentimento (
     id              SERIAL PRIMARY KEY,
     data_registro   DATE        NOT NULL DEFAULT CURRENT_DATE,
-    data_revogacao  DATE,
+    data_revogacao  DATE,       -- NULL = consentimento ainda válido (situação é derivada)
     forma_registro  VARCHAR(40) NOT NULL,
-    id_relato       INTEGER NOT NULL REFERENCES relato(id_relato) ON DELETE CASCADE, -- Possui (N:1) com relato
-    id_usuario      INTEGER NOT NULL REFERENCES usuario (id), -- Registra (N:1) com usuário
+    -- Possui (N:1) com relato.
+    -- CASCADE: o termo só existe para aquele relato; se o relato for apagado fisicamente, seus termos somem junto.
+    id_relato       INTEGER NOT NULL REFERENCES relato(id_relato) ON DELETE CASCADE,
+    -- Registra (N:1) com usuário.
+    -- Sem CASCADE (RESTRICT): o termo é prova de autorização; apagar o usuário não pode apagar o histórico de consentimentos que ele registrou.
+    id_usuario      INTEGER NOT NULL REFERENCES usuario (id),
+    -- a revogação não pode ser anterior ao registro
     CONSTRAINT ck_consentimento_datas
         CHECK (data_revogacao IS NULL OR data_revogacao >= data_registro)
 );
 
--- Garante que cada relato tenha no máximo um consentimento válido por vez.
+-- Um relato pode ter vários termos ao longo do tempo (histórico),
+-- mas no máximo um válido por vez (data_revogacao nula).
 CREATE UNIQUE INDEX uq_consentimento_valido
     ON consentimento (id_relato) WHERE data_revogacao IS NULL;
 
--- Atributo multivalorado 'autorizações'
+-- Atributo multivalorado 'usos autorizados' (um termo pode autorizar texto, imagem e/ou voz)
 CREATE TABLE consentimento_uso (
-    id_consentimento  INTEGER NOT NULL REFERENCES consentimento (id) ON DELETE CASCADE,
+    -- CASCADE: os usos fazem parte do termo e não existem sozinhos; se o termo for apagado, eles somem junto.
+    id_consentimento  INTEGER NOT NULL REFERENCES consentimento(id) ON DELETE CASCADE,
     uso               VARCHAR(10) NOT NULL,
     PRIMARY KEY (id_consentimento, uso),
     CONSTRAINT ck_consentimento_uso CHECK (uso IN ('Texto', 'Imagem', 'Voz'))
