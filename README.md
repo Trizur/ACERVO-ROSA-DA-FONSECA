@@ -98,8 +98,8 @@ O navegador abre em `http://localhost:5006/CRUD-<tabela>`. Para parar o servidor
 #### Quem fez qual tela
 | Responsável | Tabela | Arquivo |
 |---|---|---|
-| Ana Beatriz Pereira Capistrano | `<tabela>` | `python/CRUD-<tabela>.ipynb` |
-| Milena de Sousa Mesquita | `<tabela>` | `python/CRUD-categoria.ipynb` |
+| Ana Beatriz Pereira Capistrano | `Usuário` | `python/CRUD-usuario.ipynb` |
+| Milena de Sousa Mesquita | `Categoria` | `python/CRUD-categoria.ipynb` |
 
 ## Como usar
 Cada tela abre na **Tela Inicial**. Clique em **Ir para CRUD** para acessar o formulário e a tabela de dados.
