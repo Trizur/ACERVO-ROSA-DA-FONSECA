@@ -46,9 +46,6 @@ CREATE TABLE administrador (
 	id INTEGER PRIMARY KEY REFERENCES curador(id) ON DELETE CASCADE
 );
 
--- Ajusta a sequência para o CRUD continuar a partir do id 10
-SELECT setval('usuario_id_seq', (SELECT MAX(id) FROM usuario));
-
 CREATE TABLE narrador (
     id		SERIAL PRIMARY KEY,
     nome	VARCHAR(160) NOT NULL,
