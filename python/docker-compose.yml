@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   postgres:
     image: postgres:16
@@ -15,7 +13,8 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ../sql/01-script.sql:/docker-entrypoint-initdb.d/01-script.sql
+      - ../sql/02-seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
 
 volumes:
   postgres_data:
