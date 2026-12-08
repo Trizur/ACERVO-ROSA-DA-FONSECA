@@ -80,7 +80,7 @@ CREATE TABLE fonte (
 -- deve ser feito manualmente no momento da inserção no status do registro.
 CREATE TABLE registro (
     id                SERIAL PRIMARY KEY,
-    titulo            VARCHAR(200) NOT NULL,
+    titulo            VARCHAR(200) NOT NULL UNIQUE,
     descricao         TEXT         NOT NULL,
     status            VARCHAR(10)  NOT NULL DEFAULT 'Pendente',
     data_envio        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -104,7 +104,7 @@ CREATE TABLE local (
 	CONSTRAINT ck_local_altitude  CHECK (altitude BETWEEN -500 AND 9000),
     CONSTRAINT ck_local_latitude  CHECK (latitude  BETWEEN -90  AND 90),
     CONSTRAINT ck_local_longitude CHECK (longitude BETWEEN -180 AND 180),
-    -- coordenadas: ou as duas ou nenhuma, como são originadas de atributo composto, existem juntas
+    -- coordenadas: ou as três ou nenhuma, como são originadas de atributo composto, existem juntas
     CONSTRAINT ck_local_coordenadas
         CHECK ((latitude IS NULL) = (longitude IS NULL)),
 	CONSTRAINT ck_local_altitude_coord

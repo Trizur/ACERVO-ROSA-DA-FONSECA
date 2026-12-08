@@ -21,13 +21,9 @@ TRUNCATE
 RESTART IDENTITY CASCADE;
 
 -- ---------------------------------------------------------------------
--- 1. USUARIOS e seus perfis
--- ---------------------------------------------------------------------
--- TODO: usuario
--- =====================================================================
--- POVOAMENTO: usuario e especializações
+-- 1. USUARIOS e especializações
 -- Ids explícitos para que registro.id_autor e consentimento.id_usuario
-=====================================================================
+-- =====================================================================
 
 INSERT INTO usuario (id, nome, email, senha, status_conta) VALUES
 (1, 'Helena Albuquerque',  'helena.albuquerque@acervo.org',  'hash_demo_helena_01',  'Ativa'),
@@ -54,107 +50,147 @@ INSERT INTO historiador (id, documento_cargo) VALUES
 (2, 'Diploma de Doutorado em História - UFC'),
 (3, 'Declaração de vínculo com o Núcleo de Pesquisa em Memória - UFC');
 
--- Ajusta a sequência para o CRUD continuar a partir do id 10
-SELECT setval('usuario_id_seq', (SELECT MAX(id) FROM usuario));
-
-
-
-
 -- ---------------------------------------------------------------------
 -- 2. TABELAS INDEPENDENTES: categoria, fonte e narrador
 -- As categorias 5 e 6 ficam sem uso: podem ser excluidas pela tela sem
 -- erro. As categorias 1 a 4 estao em uso: excluir uma delas na tela
 -- gera o erro de chave estrangeira (demonstracao da integridade).
 -- ---------------------------------------------------------------------
--- TODO: categoria
+INSERT INTO categoria (id, nome, descricao) VALUES
+    (1, 'Censura e repressão cultural', 'Proibições, apreensões e controle de jornais, músicas e peças.'),
+    (2, 'Prisões e detenções', 'Prisões, interrogatórios e desaparecimentos.'),
+    (3, 'Movimento estudantil', 'Passeatas, grêmios e organizações de estudantes.'),
+    (4, 'Movimento camponês e sindical', 'Sindicatos rurais, ligas e assembleias de trabalhadores.'),
+    (5, 'Exílio e clandestinidade', NULL),
+    (6, 'Anistia e redemocratização', NULL);
 
--- TODO: fonte
+INSERT INTO fonte (id, referencia, tipo) VALUES
+    (1, 'Prontuário policial digitalizado, arquivo regional (exemplo)', 'Documento'),
+    (2, 'Jornal O Sertão, edição de 12 de maio de 1968 (exemplo)', 'Publicacao'),
+    (3, 'Depoimento oral gravado em 2019 (exemplo)', 'Testemunho'),
+    (4, 'Comissão Nacional da Verdade. Relatório final, v. 1. Brasília, 2014 (exemplo)', 'Publicacao'),
+    (5, 'Ata de assembleia sindical de 1971 (exemplo)', 'Documento');
 
--- TODO: narrador
 INSERT INTO narrador (id, nome, vivo) VALUES
-(1, 'Dona Tereza de Jesus', TRUE),
-(2, 'Seu Raimundo Nonato',  TRUE),
-(3, 'Maria das Dores',      TRUE),
-(4, 'José Alves (in memoriam)', FALSE);
-SELECT setval('narrador_id_seq', (SELECT MAX(id) FROM narrador));
+    (1, 'Maria das Dores Ferreira', TRUE),
+    (2, 'José Raimundo Nogueira', FALSE),
+    (3, 'Antônia Lima', TRUE);
+
 -- ---------------------------------------------------------------------
 -- 3. REGISTROS (superclasse)
+-- Os ids 1 a 18 sao reaproveitados pelas subclasses (secao 4):
+--   Locais 1-4 e 18 | Personagens 5-7 | Manifestacoes 8-9 |
+--   Relatos 10-14   | Documentos 15-17
+-- Regras tratadas na aplicacao e respeitadas aqui:
+--   * o administrador nunca e autor;
+--   * apenas historiadores (autores 2 e 3) criam local, personagem e manifestacao;
+--   * registro de historiador entra ja como Aprovado;
+--   * registro de colaborador so sai de Pendente com uma moderacao;
+--   * posterior_periodo = TRUE so no relato 14 (fato de 1986, apos 1985);
+--   * o registro 13 foi rejeitado e depois excluido logicamente; nenhum
+--     registro com vinculo esta excluido.
 -- ---------------------------------------------------------------------
 
--- TODO: registro
 INSERT INTO registro (id, titulo, descricao, status, data_envio, posterior_periodo, excluido, id_autor) VALUES
--- Locais (1..3)
-(1,  'Praça da Sé - Fortaleza',          'Ponto histórico de concentração estudantil e popular.',      'Aprovado',  '2025-02-10 09:00:00', FALSE, FALSE, 2),
-(2,  'Sede do DCE da UFC',               'Espaço de articulação do movimento estudantil cearense.',   'Aprovado',  '2025-02-11 10:15:00', FALSE, FALSE, 4),
-(3,  'Antigo DOPS - Ceará',              'Prédio utilizado como centro de detenção política.',        'Aprovado',  '2025-02-12 14:20:00', FALSE, FALSE, 3),
--- Personagens (4..6)
-(4,  'Rosa da Fonseca',                  'Liderança estudantil e articuladora comunitária.',          'Aprovado',  '2025-02-13 11:00:00', FALSE, FALSE, 2),
-(5,  'Bergson Gurjão Farias',            'Estudante de Química da UFC e militante.',                  'Aprovado',  '2025-02-14 16:30:00', FALSE, FALSE, 5),
-(6,  'Padre Henrique Pereira Neto',      'Religioso atuante na defesa dos direitos humanos.',         'Pendente',  '2025-02-15 08:45:00', FALSE, FALSE, 6),
--- Manifestações (7..9)
-(7,  'Passeata dos Estudantes de 1968',  'Mobilização contra a censura e repressão universitária.',   'Aprovado',  '2025-02-16 13:10:00', FALSE, FALSE, 4),
-(8,  'Ato Público pela Anistia (1979)',  'Manifestação popular no centro de Fortaleza.',              'Aprovado',  '2025-02-17 15:00:00', FALSE, FALSE, 3),
-(9,  'Vigília pelas Diretas Já (1984)',  'Ato cívico com participação de sindicatos e estudantes.',   'Rejeitado', '2025-02-18 17:40:00', FALSE, FALSE, 7),
--- Relatos (10..14) - alinhados aos comentários da seção 6
-(10, 'Memórias das assembleias de 1968', 'Relato oral sobre a organização estudantil.',               'Aprovado',  '2025-02-19 09:30:00', FALSE, FALSE, 5),
-(11, 'A resistência nos bairros',        'Depoimento sobre redes de apoio clandestinas.',             'Aprovado',  '2025-02-20 10:00:00', FALSE, FALSE, 2),
-(12, 'O dia do fechamento do grêmio',    'Relato de testemunha ocular (consentimento revogado).',     'Pendente',  '2025-02-21 11:20:00', FALSE, FALSE, 6),
-(13, 'Cartas da prisão',                 'Relato póstumo compilado a partir de cartas.',              'Aprovado',  '2025-02-22 14:00:00', TRUE,  TRUE,  4),
-(14, 'Cotidiano sob vigilância',         'Relato de narradora viva aguardando termo.',                'Pendente',  '2025-02-23 16:10:00', FALSE, FALSE, 7);
-SELECT setval('registro_id_seq', (SELECT MAX(id) FROM registro));
+    -- Locais (1 a 4 e 18) -> apenas historiadores (2 ou 3)
+    (1,  'Antiga Cadeia Pública de Quixadá (exemplo).', 'Prédio no centro de Quixadá usado como cadeia durante o período; foi demolido (exemplo).', 'Aprovado', '2026-08-20 08:00', FALSE, FALSE, 2),
+    (2,  'Praça central de Quixadá (exemplo).', 'Praça onde ocorriam reuniões e encontros de moradores nos anos 1960 e 1970 (exemplo).', 'Aprovado', '2026-09-02 09:00', FALSE, FALSE, 2),
+    (3,  'Sede do sindicato rural de Quixeramobim (exemplo)', 'Local de reunião de trabalhadores rurais, onde ocorreram assembleias (exemplo).', 'Aprovado', '2026-08-22 10:30', FALSE, FALSE, 3),
+    (4,  'Antiga sede de uma faculdade no centro de Fortaleza (exemplo).', 'Instituição de ensino ligada à organização do movimento estudantil (exemplo).', 'Aprovado', '2026-09-03 11:15', FALSE, FALSE, 3),
+    (18, 'Cadeia da antiga delegacia de Quixadá (exemplo)', 'Local citado por moradores como lugar de detenções. Ainda sem coordenadas e aguardando conferência (exemplo).', 'Aprovado', '2026-11-10 13:25', FALSE, FALSE, 2),
+    -- Personagens (5 a 7) -> apenas historiadores (2 ou 3)
+    (5,  'Antônio José Sampaio ("Toinho")', 'Jovem de Quixadá apontado como desaparecido em 1972.', 'Aprovado', '2026-08-25 14:00', FALSE, FALSE, 2),
+    (6,  'Francisco de Assis Pinheiro', 'Militante sindical de Quixeramobim, organizador de assembleias de trabalhadores.', 'Aprovado', '2026-09-05 16:10', FALSE, FALSE, 3),
+    (7,  'Coronel Heitor Valadares (exemplo)', 'Oficial militar citado em relatos sobre prisões na região.', 'Aprovado', '2026-08-28 09:20', FALSE, FALSE, 3),
+    -- Manifestacoes (8 a 9) -> apenas historiadores (2 ou 3)
+    (8,  'Passeata estudantil em Fortaleza, junho de 1968', 'Passeata de estudantes pelo centro de Fortaleza.', 'Aprovado', '2026-08-30 15:00', FALSE, FALSE, 2),
+    (9,  'Assembleia sindical em Quixeramobim, abril de 1971', 'Assembleia de trabalhadores rurais realizada na sede do sindicato.', 'Aprovado', '2026-09-01 08:45', FALSE, FALSE, 3),
+    -- Relatos (10 a 14) -> podem ter outros autores conforme a regra
+    (10, 'Relato de Maria das Dores Ferreira sobre a noite na delegacia', 'Depoimento sobre a prisão do irmão da narradora.', 'Aprovado', '2026-09-02 19:30', FALSE, FALSE, 4),
+    (11, 'Relato de José Raimundo Nogueira sobre a assembleia de 1971', 'Lembrança de uma assembleia sindical vigiada. Narrador falecido, sem necessidade de consentimento.', 'Aprovado', '2026-09-07 20:10', FALSE, FALSE, 5),
+    (12, 'Relato de Antônia Lima sobre a passeata de 1968', 'Depoimento sobre o desaparecimento de colegas após a passeata. Voltou a Pendente com a revogação do consentimento.', 'Pendente', '2026-09-10 18:00', FALSE, FALSE, 6),
+    (13, 'Relato sobre prisão de um conhecido', 'Relato curto, sem data nem local definidos. Rejeitado e excluído da lista pública.', 'Rejeitado', '2026-09-28 21:00', FALSE, TRUE, 9),
+    (14, 'Relato de Antônia Lima sobre o retorno do irmão', 'Relato do período de redemocratização; aguarda consentimento da narradora.', 'Pendente', '2026-10-20 17:40', TRUE, FALSE, 7),
+    -- Documentos (15 a 17)
+    (15, 'Fotografia da passeata estudantil de 1968', 'Imagem da passeata, cedida por acervo familiar.', 'Aprovado', '2026-09-13 12:00', FALSE, FALSE, 5),
+    (16, 'Ata da assembleia sindical de 1971', 'Cópia digitalizada da ata. Ainda sem vínculo com outro registro, por isso segue Pendente.', 'Pendente', '2026-11-02 10:00', FALSE, FALSE, 8),
+    (17, 'Gravação do depoimento de Maria das Dores Ferreira', 'Áudio do depoimento, gravado pelo projeto.', 'Aprovado', '2026-09-15 09:30', FALSE, FALSE, 3);
+
 -- ---------------------------------------------------------------------
 -- 4. SUBCLASSES (mesmo id do registro)
 -- ---------------------------------------------------------------------
--- TODO: local
 INSERT INTO local (id_local, tipo, municipio, estado, endereco, altitude, latitude, longitude, estado_conservacao) VALUES
-(1, 'Praça pública', 'Fortaleza', 'CE', 'Praça da Sé, Centro',          16.00, -3.724500, -38.524100, 'Preservado'),
-(2, 'Edificação',    'Fortaleza', 'CE', 'Av. da Universidade, Benfica', 21.50, -3.742100, -38.539200, 'Reformado'),
-(3, 'Edificação',    'Fortaleza', 'CE', 'Rua Assunção, Centro',         18.00, -3.729800, -38.526700, 'Tombado');
--- TODO: personagem
+    (1,  'Cadeia', 'Quixadá', 'CE', 'Centro', 190.00, -4.970700, -39.015000, 'Demolido'),
+    (2,  'Praça', 'Quixadá', 'CE', NULL, NULL, NULL, NULL, NULL),
+    (3,  'Sindicato', 'Quixeramobim', 'CE', 'Rua do Comércio', NULL, -5.199200, -39.292900, 'Preservado'),
+    (4,  'Instituição de ensino', 'Fortaleza', 'CE', 'Centro', 21.00, -3.731900, -38.526700, 'Preservado'),
+    (18, 'Cadeia', 'Quixadá', 'CE', 'Centro', NULL, NULL, NULL, NULL);
+
 INSERT INTO personagem (id_personagem, situacao, apelido, data_nascimento, data_falecimento_desap, municipio_origem, estado_origem) VALUES
-(4, 'Militante local', 'Rosinha', '1947-05-12', NULL,         'Quixadá',   'CE'),
-(5, 'Desaparecido',    NULL,      '1947-05-17', '1972-05-08', 'Fortaleza', 'CE'),
-(6, 'Vitima',          NULL,      '1940-03-19', '1969-05-27', 'Recife',    'PE');
--- TODO: manifestacao
+    (5, 'Desaparecido', 'Toinho', '1944-03-12', '1972-06-01', 'Quixadá', 'CE'),
+    (6, 'Militante local', NULL, '1948-07-02', NULL, 'Quixeramobim', 'CE'),
+    (7, 'Militar', NULL, '1930-01-15', NULL, NULL, NULL);
+
 INSERT INTO manifestacao (id_manifestacao, tipo, data) VALUES
-(7, 'Passeata',   '1968-06-26'),
-(8, 'Ato público','1979-08-22'),
-(9, 'Vigília',    '1984-04-16');
--- TODO: relato
+    (8, 'Passeata', '1968-06-21'),
+    (9, 'Assembleia', '1971-04-17');
+
+-- Narradores: 1 e 3 estao vivos (precisam de consentimento), 2 faleceu.
 INSERT INTO relato (id_relato, texto, data_fato, id_narrador) VALUES
-(10, 'Lembro claramente de quando nos reunimos na escadaria...', '1968-06-26', 1),
-(11, 'As reuniões aconteciam à noite nas associações...',       '1971-09-14', 4),
-(12, 'Naquela manhã a polícia cercou todo o quarteirão...',      '1968-12-13', 2),
-(13, 'As cartas chegavam dobradas dentro de livros...',          '1973-04-02', 4),
-(14, 'A gente evitava falar nomes completos na rua...',          '1970-11-05', 3);
--- TODO: documento
+    (10, 'Eu tinha dez anos quando levaram meu irmão. Fiquei com minha mãe na porta da delegacia até amanhecer.', '1971-09-14', 1),
+    (11, 'A assembleia lotou o sindicato. Todo mundo falava baixo porque havia gente de fora observando.', '1971-04-17', 2),
+    (12, 'Depois da passeata, vários colegas deixaram de aparecer na faculdade e ninguém explicava por quê.', '1968-06-22', 3),
+    (13, 'Prenderam um conhecido, mas não sei dizer quando nem onde.', NULL, 2),
+    (14, 'Meu irmão voltou quando já se falava em eleições diretas. Demorou a contar o que passou.', '1986-02-10', 3);
+
+INSERT INTO documento (id_documento, arquivo, tipo_midia, tamanho, direitos_fonte, data_documento) VALUES
+    (15, 'passeata_1968.jpg', 'JPG', 2457600, 'Acervo familiar, uso autorizado pela família',    '1968-06-21'),
+    (16, 'ata_assembleia_1971.pdf', 'PDF', 1048576, 'Arquivo do sindicato (cópia digitalizada)',       '1971-04-17'),
+    (17, 'depoimento_maria.mp3', 'MP3', 15728640, 'Gravação do projeto, uso autorizado pela narradora', NULL);
+>>>>>>> 3aec80e13265206f5f566dd129671a4e2a946634
 
 -- ---------------------------------------------------------------------
 -- 5. RELACIONAMENTOS N:M
 -- ---------------------------------------------------------------------
--- TODO: classifica
+-- Todo registro tem ao menos uma categoria (regra tratada na aplicacao).
+INSERT INTO classifica (id_categoria, id_registro) VALUES
+    (2, 1), (3, 2), (1, 2), (4, 3), (3, 4), (2, 5), (4, 6), (2, 7), (3, 8),
+    (4, 9), (2, 10), (4, 11), (3, 12), (1, 13), (1, 14), (3, 15), (4, 16),
+    (2, 17), (2, 18);
 
--- TODO: fundamenta
+-- Todo local e todo personagem tem ao menos uma fonte (regra da aplicacao).
+INSERT INTO fundamenta (id_fonte, id_registro) VALUES
+    (1, 1), (2, 2), (4, 2), (5, 3), (2, 4), (1, 5), (3, 5), (3, 6), (1, 7),
+    (1, 18), (2, 8), (5, 9), (3, 10);
 
 -- TODO: ocorre_em
+<<<<<<< HEAD
 INSERT INTO ocorre_em (id_local, id_manifestacao) VALUES
-(1, 7),
-(2, 7),
-(1, 8),
+(4, 8),
 (3, 9);
--- TODO: passa_se_em
 
--- TODO: cita
+INSERT INTO passa_se_em (id_relato, id_local) VALUES
+    (10, 1), (10, 2), (11, 3), (12, 4), (13, 2), (14, 1);
 
--- TODO: vinculo
 
+INSERT INTO cita (id_relato, id_personagem) VALUES
+    (10, 5), (10, 7), (11, 6), (12, 5);
 
 INSERT INTO participa (id_personagem, id_manifestacao, papel) VALUES
-(4, 7, 'Organizador'),
-(5, 7, 'Participante'),
-(4, 8, 'Organizador'),
-(6, 8, 'Participante'),
-(4, 9, 'Participante');
+    (5, 8, 'Participante'), -- Antônio José Sampaio participou da passeata de 1968 (8)
+    (6, 9, 'Organizador'),  -- Francisco de Assis Pinheiro organizou a assembleia de 1971 (9)
+    (6, 9, 'Participante'); -- Francisco também consta como participante
+
+-- Vinculos entre registros (criados pela curadoria). Documento aprovado
+-- precisa estar ligado a ao menos um registro (15 e 17).
+-- Registros com vinculo nao podem ser excluidos.
+INSERT INTO vinculo (id_registro_origem, id_registro_destino, tipo_relacao, descricao) VALUES
+    (15, 8,  'documenta', 'Fotografia da passeata'),
+    (17, 10, 'documenta', 'Gravação do depoimento'),
+    (5,  1,  'esteve preso em', NULL),
+    (10, 5,  'menciona', 'O relato cita Antônio');
+
+
 -- ---------------------------------------------------------------------
 -- 6. CONSENTIMENTO
 -- Relato 10 (narradora viva): termo 1 foi revogado e o termo 2 esta valido.
@@ -183,28 +219,41 @@ INSERT INTO consentimento_uso (id_consentimento, uso) VALUES
 -- Moderacao so para registros enviados por colaboradores. Nenhum curador
 -- modera o proprio registro.
 -- ---------------------------------------------------------------------
-
--- TODO: moderacao e alteracao
 INSERT INTO moderacao (id_curador, id_registro, data_hora, decisao, justificativa) VALUES
--- Registro 2 (autor 4 - colaborador) aprovado pelo historiador 2
-(2, 2, '2025-02-11 14:00:00', 'Aprovado',  'Coordenadas e endereço verificados nos arquivos da UFC.'),
--- Registro 5 (autor 5 - colaborador) aprovado pela historiadora 3
-(3, 5, '2025-02-15 09:20:00', 'Aprovado',  'Dados biográficos confirmados pela Comissão da Verdade.'),
--- Registro 7 (autor 4 - colaborador) aprovado pelo administrador 1
-(1, 7, '2025-02-16 18:00:00', 'Aprovado',  NULL),
--- Registro 9 (autor 7 - colaborador) rejeitado pelo historiador 2 (justificativa obrigatória)
-(2, 9, '2025-02-19 11:15:00', 'Rejeitado', 'Data informada diverge das fontes primárias; reenviar com referência.'),
--- Registro 10 (autor 5 - colaborador) aprovado pela historiadora 3
-(3, 10, '2025-03-06 10:30:00', 'Aprovado', 'Relato validado após renovação do termo de consentimento.'),
--- Registro 13 (autor 4 - colaborador) aprovado inicialmente pelo historiador 2
-(2, 13, '2025-02-23 08:40:00', 'Aprovado', 'Transcrição conferida com os originais.');
+    -- Relato 10 (autor 4 - colaborador) aprovado pelo historiador 2 após consentimento válido
+    (2, 10, '2026-09-06 10:00:00', 'Aprovado',  'Depoimento validado com termo de consentimento vigente.'),
+    -- Relato 11 (autor 5 - colaborador) aprovado pela historiadora 3 (narrador falecido)
+    (3, 11, '2026-09-08 14:20:00', 'Aprovado',  'Narrador falecido; relato compatível com os registros da assembleia.'),
+    -- Relato 12 (autor 6 - colaborador) aprovado inicialmente antes da revogação do termo 3
+    (2, 12, '2026-09-11 09:15:00', 'Aprovado',  'Aprovado mediante termo de consentimento registrado em áudio.'),
+    -- Relato 13 (autor 9 - colaborador banido) rejeitado pelo administrador 1 (justificativa obrigatória)
+    (1, 13, '2026-09-29 11:30:00', 'Rejeitado', 'Relato vago, sem data, local ou identificação verificável.'),
+    -- Documento 15 (autor 5 - colaborador) aprovado pela historiadora 3
+    (3, 15, '2026-09-14 16:00:00', 'Aprovado',  'Fotografia autenticada e vinculada à passeata de 1968.');
 
 INSERT INTO alteracao (id_historiador, id_registro, data_hora, acao, justificativa) VALUES
--- Historiador 2 edita registro 2 para padronizar coordenadas
-(2, 2,  '2025-02-12 10:05:00', 'Edicao',   'Padronização da altitude e precisão das coordenadas geográficas.'),
--- Historiadora 3 edita registro 10 após ajuste textual
-(3, 10, '2025-03-06 10:45:00', 'Edicao',   'Correção ortográfica na transcrição do depoimento oral.'),
--- Historiador 2 realiza exclusão lógica (excluido = TRUE) no registro 13
-(2, 13, '2025-03-12 16:00:00', 'Exclusao', 'Registro duplicado identificado após revisão documental do acervo.');
+    -- Historiador 2 edita o local 1 para complementar informações históricas
+    (2, 1,  '2026-08-21 15:10:00', 'Edicao',   'Atualização do estado de conservação e das coordenadas geográficas.'),
+    -- Historiadora 3 edita o relato 10 após revisão ortográfica
+    (3, 10, '2026-09-06 10:25:00', 'Edicao',   'Padronização ortográfica da transcrição do depoimento oral.'),
+    -- Historiador 2 exclui logicamente o relato 13 (excluido = TRUE)
+    (2, 13, '2026-09-30 09:00:00', 'Exclusao', 'Exclusão lógica após rejeição por ausência de informações mínimas.');
+
+-- ---------------------------------------------------------------------
+-- 8. SEQUENCIAS
+-- Os ids acima foram inseridos manualmente, entao as sequencias dos
+-- campos SERIAL precisam continuar depois do maior id. Sem isso, o
+-- primeiro INSERT feito pelo CRUD (sem informar o id) daria chave duplicada.
+-- ---------------------------------------------------------------------
+SELECT setval('usuario_id_seq',       (SELECT MAX(id) FROM usuario));
+SELECT setval('narrador_id_seq',      (SELECT MAX(id) FROM narrador));
+SELECT setval('categoria_id_seq',     (SELECT MAX(id) FROM categoria));
+SELECT setval('fonte_id_seq',         (SELECT MAX(id) FROM fonte));
+SELECT setval('registro_id_seq',      (SELECT MAX(id) FROM registro));
+SELECT setval('consentimento_id_seq', (SELECT MAX(id) FROM consentimento));
 
 COMMIT;
+
+
+
+
