@@ -86,20 +86,20 @@ INSERT INTO narrador (id, nome, vivo) VALUES
 --   Locais 1-4 e 18 | Personagens 5-7 | Manifestacoes 8-9 |
 --   Relatos 10-14   | Documentos 15-17
 -- Regras tratadas na aplicacao e respeitadas aqui:
---   * o administrador (usuario 1) nunca e autor;
---   * registro de historiador (autores 2 e 3) entra ja como Aprovado;
---   * registro de colaborador so sai de Pendente com uma moderacao (secao 7);
+--   * o administrador nunca e autor;
+--   * registro de historiador entra ja como Aprovado;
+--   * registro de colaborador so sai de Pendente com uma moderacao;
 --   * posterior_periodo = TRUE so no relato 14 (fato de 1986, apos 1985);
 --   * o registro 13 foi rejeitado e depois excluido logicamente; nenhum
 --     registro com vinculo esta excluido.
 -- ---------------------------------------------------------------------
 INSERT INTO registro (id, titulo, descricao, status, data_envio, posterior_periodo, excluido, id_autor) VALUES
     -- Locais
-    (3,  'Antiga Cadeia Pública de Quixadá', 'Prédio no centro de Quixadá usado como cadeia durante o período; foi demolido.', 'Aprovado', '2026-08-20 08:00', FALSE, FALSE, 2),
-    (2,  'Praça central de Quixadá', 'Praça onde ocorriam reuniões e encontros de moradores nos anos 1960 e 1970.', 'Aprovado', '2026-09-02 09:00', FALSE, FALSE, 4),
-    (3,  'Sede do sindicato rural de Quixeramobim', 'Local de reunião de trabalhadores rurais, onde ocorreram assembleias.', 'Aprovado', '2026-08-22 10:30', FALSE, FALSE, 3),
-    (2,  'Antiga sede de uma faculdade no centro de Fortaleza', 'Instituição de ensino ligada à organização do movimento estudantil.', 'Aprovado', '2026-09-03 11:15', FALSE, FALSE, 5),
-    (2, 'Cadeia da antiga delegacia de Quixadá', 'Local citado por moradores como lugar de detenções. Ainda sem coordenadas e aguardando conferência.', 'Pendente', '2026-11-10 13:25', FALSE, FALSE, 7),
+    (3,  'Antiga Cadeia Pública de Quixadá (exemplo).', 'Prédio no centro de Quixadá usado como cadeia durante o período; foi demolido (exemplo).', 'Aprovado', '2026-08-20 08:00', FALSE, FALSE, 2),
+    (2,  'Praça central de Quixadá (exemplo).', 'Praça onde ocorriam reuniões e encontros de moradores nos anos 1960 e 1970 (exemplo).', 'Aprovado', '2026-09-02 09:00', FALSE, FALSE, 4),
+    (3,  'Sede do sindicato rural de Quixeramobim (exemplo)', 'Local de reunião de trabalhadores rurais, onde ocorreram assembleias (exemplo).', 'Aprovado', '2026-08-22 10:30', FALSE, FALSE, 3),
+    (2,  'Antiga sede de uma faculdade no centro de Fortaleza (exemplo).', 'Instituição de ensino ligada à organização do movimento estudantil (exemplo).', 'Aprovado', '2026-09-03 11:15', FALSE, FALSE, 5),
+    (2, 'Cadeia da antiga delegacia de Quixadá (exemplo)', 'Local citado por moradores como lugar de detenções. Ainda sem coordenadas e aguardando conferência (exemplo).', 'Aprovado', '2026-11-10 13:25', FALSE, FALSE, 7),
     -- Personagens
     (2,  'Antônio José Sampaio ("Toinho")', 'Jovem de Quixadá apontado como desaparecido em 1972.', 'Aprovado', '2026-08-25 14:00', FALSE, FALSE, 2),
     (2,  'Francisco de Assis Pinheiro', 'Militante sindical de Quixeramobim, organizador de assembleias de trabalhadores.', 'Aprovado', '2026-09-05 16:10', FALSE, FALSE, 6),
