@@ -95,18 +95,18 @@ INSERT INTO narrador (id, nome, vivo) VALUES
 -- ---------------------------------------------------------------------
 INSERT INTO registro (id, titulo, descricao, status, data_envio, posterior_periodo, excluido, id_autor) VALUES
     -- Locais
-    (1,  'Antiga Cadeia Pública de Quixadá', 'Prédio no centro de Quixadá usado como cadeia durante o período; foi demolido.', 'Aprovado', '2026-08-20 08:00', FALSE, FALSE, 2),
+    (3,  'Antiga Cadeia Pública de Quixadá', 'Prédio no centro de Quixadá usado como cadeia durante o período; foi demolido.', 'Aprovado', '2026-08-20 08:00', FALSE, FALSE, 2),
     (2,  'Praça central de Quixadá', 'Praça onde ocorriam reuniões e encontros de moradores nos anos 1960 e 1970.', 'Aprovado', '2026-09-02 09:00', FALSE, FALSE, 4),
     (3,  'Sede do sindicato rural de Quixeramobim', 'Local de reunião de trabalhadores rurais, onde ocorreram assembleias.', 'Aprovado', '2026-08-22 10:30', FALSE, FALSE, 3),
-    (4,  'Antiga sede de uma faculdade no centro de Fortaleza', 'Instituição de ensino ligada à organização do movimento estudantil.', 'Aprovado', '2026-09-03 11:15', FALSE, FALSE, 5),
-    (18, 'Cadeia da antiga delegacia de Quixadá', 'Local citado por moradores como lugar de detenções. Ainda sem coordenadas e aguardando conferência.', 'Pendente', '2026-11-10 13:25', FALSE, FALSE, 7),
+    (2,  'Antiga sede de uma faculdade no centro de Fortaleza', 'Instituição de ensino ligada à organização do movimento estudantil.', 'Aprovado', '2026-09-03 11:15', FALSE, FALSE, 5),
+    (2, 'Cadeia da antiga delegacia de Quixadá', 'Local citado por moradores como lugar de detenções. Ainda sem coordenadas e aguardando conferência.', 'Pendente', '2026-11-10 13:25', FALSE, FALSE, 7),
     -- Personagens
-    (5,  'Antônio José Sampaio ("Toinho")', 'Jovem de Quixadá apontado como desaparecido em 1972.', 'Aprovado', '2026-08-25 14:00', FALSE, FALSE, 2),
-    (6,  'Francisco de Assis Pinheiro', 'Militante sindical de Quixeramobim, organizador de assembleias de trabalhadores.', 'Aprovado', '2026-09-05 16:10', FALSE, FALSE, 6),
-    (7,  'Coronel Heitor Valadares (exemplo)', 'Oficial militar citado em relatos sobre prisões na região.', 'Aprovado', '2026-08-28 09:20', FALSE, FALSE, 3),
+    (2,  'Antônio José Sampaio ("Toinho")', 'Jovem de Quixadá apontado como desaparecido em 1972.', 'Aprovado', '2026-08-25 14:00', FALSE, FALSE, 2),
+    (2,  'Francisco de Assis Pinheiro', 'Militante sindical de Quixeramobim, organizador de assembleias de trabalhadores.', 'Aprovado', '2026-09-05 16:10', FALSE, FALSE, 6),
+    (3,  'Coronel Heitor Valadares (exemplo)', 'Oficial militar citado em relatos sobre prisões na região.', 'Aprovado', '2026-08-28 09:20', FALSE, FALSE, 3),
     -- Manifestacoes
-    (8,  'Passeata estudantil em Fortaleza, junho de 1968', 'Passeata de estudantes pelo centro de Fortaleza.', 'Aprovado', '2026-08-30 15:00', FALSE, FALSE, 2),
-    (9,  'Assembleia sindical em Quixeramobim, abril de 1971', 'Assembleia de trabalhadores rurais realizada na sede do sindicato.', 'Aprovado', '2026-09-01 08:45', FALSE, FALSE, 3),
+    (2,  'Passeata estudantil em Fortaleza, junho de 1968', 'Passeata de estudantes pelo centro de Fortaleza.', 'Aprovado', '2026-08-30 15:00', FALSE, FALSE, 2),
+    (3,  'Assembleia sindical em Quixeramobim, abril de 1971', 'Assembleia de trabalhadores rurais realizada na sede do sindicato.', 'Aprovado', '2026-09-01 08:45', FALSE, FALSE, 3),
     -- Relatos
     (10, 'Relato de Maria das Dores Ferreira sobre a noite na delegacia', 'Depoimento sobre a prisão do irmão da narradora.', 'Aprovado', '2026-09-02 19:30', FALSE, FALSE, 4),
     (11, 'Relato de José Raimundo Nogueira sobre a assembleia de 1971', 'Lembrança de uma assembleia sindical vigiada. Narrador falecido, sem necessidade de consentimento.', 'Aprovado', '2026-09-07 20:10', FALSE, FALSE, 5),
