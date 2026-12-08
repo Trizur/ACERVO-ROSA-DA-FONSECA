@@ -54,10 +54,6 @@ INSERT INTO historiador (id, documento_cargo) VALUES
 (2, 'Diploma de Doutorado em História - UFC'),
 (3, 'Declaração de vínculo com o Núcleo de Pesquisa em Memória - UFC');
 
--- Ajusta a sequência para o CRUD continuar a partir do id 10
-SELECT setval('usuario_id_seq', (SELECT MAX(id) FROM usuario));
-
-
 -- ---------------------------------------------------------------------
 -- 2. TABELAS INDEPENDENTES: categoria, fonte e narrador
 -- As categorias 5 e 6 ficam sem uso: podem ser excluidas pela tela sem
@@ -201,3 +197,18 @@ INSERT INTO vinculo (id_registro_origem, id_registro_destino, tipo_relacao, desc
 -- ---------------------------------------------------------------------
 
 -- TODO: moderacao e alteracao
+
+-- ---------------------------------------------------------------------
+-- 8. SEQUENCIAS
+-- Os ids acima foram inseridos manualmente, entao as sequencias dos
+-- campos SERIAL precisam continuar depois do maior id. Sem isso, o
+-- primeiro INSERT feito pelo CRUD (sem informar o id) daria chave duplicada.
+-- ---------------------------------------------------------------------
+SELECT setval('usuario_id_seq',       (SELECT MAX(id) FROM usuario));
+SELECT setval('narrador_id_seq',      (SELECT MAX(id) FROM narrador));
+SELECT setval('categoria_id_seq',     (SELECT MAX(id) FROM categoria));
+SELECT setval('fonte_id_seq',         (SELECT MAX(id) FROM fonte));
+SELECT setval('registro_id_seq',      (SELECT MAX(id) FROM registro));
+SELECT setval('consentimento_id_seq', (SELECT MAX(id) FROM consentimento));
+
+COMMIT;
