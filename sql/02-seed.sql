@@ -58,13 +58,22 @@ INSERT INTO historiador (id, documento_cargo) VALUES
 SELECT setval('usuario_id_seq', (SELECT MAX(id) FROM usuario));
 
 
--- TODO: colaborador
+-- colaborador
+INSERT INTO colaborador (id) VALUES
+(4), (5), (6), (7), (8), (9);
 
--- TODO: curador
+-- curador (superclasse de historiador e administrador)
+INSERT INTO curador (id) VALUES
+(1), (2), (3);
 
--- TODO: historiador
+-- historiador
+INSERT INTO historiador (id, documento_cargo) VALUES
+(2, 'Diploma de Doutorado em História - UFC'),
+(3, 'Declaração de vínculo com o Núcleo de Pesquisa em Memória - UFC');
 
--- TODO: administrador
+-- administrador
+INSERT INTO administrador (id) VALUES
+(1);
 
 -- ---------------------------------------------------------------------
 -- 2. TABELAS INDEPENDENTES: categoria, fonte e narrador
