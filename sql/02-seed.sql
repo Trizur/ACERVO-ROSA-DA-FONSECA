@@ -58,59 +58,132 @@ INSERT INTO historiador (id, documento_cargo) VALUES
 SELECT setval('usuario_id_seq', (SELECT MAX(id) FROM usuario));
 
 
--- TODO: colaborador
-
--- TODO: curador
-
--- TODO: historiador
-
--- TODO: administrador
-
 -- ---------------------------------------------------------------------
 -- 2. TABELAS INDEPENDENTES: categoria, fonte e narrador
 -- As categorias 5 e 6 ficam sem uso: podem ser excluidas pela tela sem
 -- erro. As categorias 1 a 4 estao em uso: excluir uma delas na tela
 -- gera o erro de chave estrangeira (demonstracao da integridade).
 -- ---------------------------------------------------------------------
--- TODO: categoria
+INSERT INTO categoria (id, nome, descricao) VALUES
+    (1, 'Censura e repressão cultural', 'Proibições, apreensões e controle de jornais, músicas e peças.'),
+    (2, 'Prisões e detenções', 'Prisões, interrogatórios e desaparecimentos.'),
+    (3, 'Movimento estudantil', 'Passeatas, grêmios e organizações de estudantes.'),
+    (4, 'Movimento camponês e sindical', 'Sindicatos rurais, ligas e assembleias de trabalhadores.'),
+    (5, 'Exílio e clandestinidade', NULL),
+    (6, 'Anistia e redemocratização', NULL);
 
--- TODO: fonte
+INSERT INTO fonte (id, referencia, tipo) VALUES
+    (1, 'Prontuário policial digitalizado, arquivo regional (exemplo)', 'Documento'),
+    (2, 'Jornal O Sertão, edição de 12 de maio de 1968 (exemplo)', 'Publicacao'),
+    (3, 'Depoimento oral gravado em 2019 (exemplo)', 'Testemunho'),
+    (4, 'Comissão Nacional da Verdade. Relatório final, v. 1. Brasília, 2014 (exemplo)', 'Publicacao'),
+    (5, 'Ata de assembleia sindical de 1971 (exemplo)', 'Documento');
 
--- TODO: narrador
+INSERT INTO narrador (id, nome, vivo) VALUES
+    (1, 'Maria das Dores Ferreira', TRUE),
+    (2, 'José Raimundo Nogueira', FALSE),
+    (3, 'Antônia Lima', TRUE);
 
 -- ---------------------------------------------------------------------
 -- 3. REGISTROS (superclasse)
+-- Os ids 1 a 18 sao reaproveitados pelas subclasses (secao 4):
+--   Locais 1-4 e 18 | Personagens 5-7 | Manifestacoes 8-9 |
+--   Relatos 10-14   | Documentos 15-17
+-- Regras tratadas na aplicacao e respeitadas aqui:
+--   * o administrador (usuario 1) nunca e autor;
+--   * registro de historiador (autores 2 e 3) entra ja como Aprovado;
+--   * registro de colaborador so sai de Pendente com uma moderacao (secao 7);
+--   * posterior_periodo = TRUE so no relato 14 (fato de 1986, apos 1985);
+--   * o registro 13 foi rejeitado e depois excluido logicamente; nenhum
+--     registro com vinculo esta excluido.
 -- ---------------------------------------------------------------------
-
--- TODO: registro
+INSERT INTO registro (id, titulo, descricao, status, data_envio, posterior_periodo, excluido, id_autor) VALUES
+    -- Locais
+    (1,  'Antiga Cadeia Pública de Quixadá', 'Prédio no centro de Quixadá usado como cadeia durante o período; foi demolido.', 'Aprovado', '2026-08-20 08:00', FALSE, FALSE, 2),
+    (2,  'Praça central de Quixadá', 'Praça onde ocorriam reuniões e encontros de moradores nos anos 1960 e 1970.', 'Aprovado', '2026-09-02 09:00', FALSE, FALSE, 4),
+    (3,  'Sede do sindicato rural de Quixeramobim', 'Local de reunião de trabalhadores rurais, onde ocorreram assembleias.', 'Aprovado', '2026-08-22 10:30', FALSE, FALSE, 3),
+    (4,  'Antiga sede de uma faculdade no centro de Fortaleza', 'Instituição de ensino ligada à organização do movimento estudantil.', 'Aprovado', '2026-09-03 11:15', FALSE, FALSE, 5),
+    (18, 'Cadeia da antiga delegacia de Quixadá', 'Local citado por moradores como lugar de detenções. Ainda sem coordenadas e aguardando conferência.', 'Pendente', '2026-11-10 13:25', FALSE, FALSE, 7),
+    -- Personagens
+    (5,  'Antônio José Sampaio ("Toinho")', 'Jovem de Quixadá apontado como desaparecido em 1972.', 'Aprovado', '2026-08-25 14:00', FALSE, FALSE, 2),
+    (6,  'Francisco de Assis Pinheiro', 'Militante sindical de Quixeramobim, organizador de assembleias de trabalhadores.', 'Aprovado', '2026-09-05 16:10', FALSE, FALSE, 6),
+    (7,  'Coronel Heitor Valadares (exemplo)', 'Oficial militar citado em relatos sobre prisões na região.', 'Aprovado', '2026-08-28 09:20', FALSE, FALSE, 3),
+    -- Manifestacoes
+    (8,  'Passeata estudantil em Fortaleza, junho de 1968', 'Passeata de estudantes pelo centro de Fortaleza.', 'Aprovado', '2026-08-30 15:00', FALSE, FALSE, 2),
+    (9,  'Assembleia sindical em Quixeramobim, abril de 1971', 'Assembleia de trabalhadores rurais realizada na sede do sindicato.', 'Aprovado', '2026-09-01 08:45', FALSE, FALSE, 3),
+    -- Relatos
+    (10, 'Relato de Maria das Dores Ferreira sobre a noite na delegacia', 'Depoimento sobre a prisão do irmão da narradora.', 'Aprovado', '2026-09-02 19:30', FALSE, FALSE, 4),
+    (11, 'Relato de José Raimundo Nogueira sobre a assembleia de 1971', 'Lembrança de uma assembleia sindical vigiada. Narrador falecido, sem necessidade de consentimento.', 'Aprovado', '2026-09-07 20:10', FALSE, FALSE, 5),
+    (12, 'Relato de Antônia Lima sobre a passeata de 1968', 'Depoimento sobre o desaparecimento de colegas após a passeata. Voltou a Pendente com a revogação do consentimento.', 'Pendente', '2026-09-10 18:00', FALSE, FALSE, 6),
+    (13, 'Relato sobre prisão de um conhecido', 'Relato curto, sem data nem local definidos. Rejeitado e excluído da lista pública.', 'Rejeitado', '2026-09-28 21:00', FALSE, TRUE, 9),
+    (14, 'Relato de Antônia Lima sobre o retorno do irmão', 'Relato do período de redemocratização; aguarda consentimento da narradora.', 'Pendente', '2026-10-20 17:40', TRUE, FALSE, 7),
+    -- Documentos
+    (15, 'Fotografia da passeata estudantil de 1968', 'Imagem da passeata, cedida por acervo familiar.', 'Aprovado', '2026-09-13 12:00', FALSE, FALSE, 5),
+    (16, 'Ata da assembleia sindical de 1971', 'Cópia digitalizada da ata. Ainda sem vínculo com outro registro, por isso segue Pendente.', 'Pendente', '2026-11-02 10:00', FALSE, FALSE, 8),
+    (17, 'Gravação do depoimento de Maria das Dores Ferreira', 'Áudio do depoimento, gravado pelo projeto.', 'Aprovado', '2026-09-15 09:30', FALSE, FALSE, 3);
 
 -- ---------------------------------------------------------------------
 -- 4. SUBCLASSES (mesmo id do registro)
 -- ---------------------------------------------------------------------
--- TODO: local
+INSERT INTO local (id_local, tipo, municipio, estado, endereco, altitude, latitude, longitude, estado_conservacao) VALUES
+    (1,  'Cadeia', 'Quixadá', 'CE', 'Centro', 190.00, -4.970700, -39.015000, 'Demolido'),
+    (2,  'Praça', 'Quixadá', 'CE', NULL, NULL, NULL, NULL, NULL),
+    (3,  'Sindicato', 'Quixeramobim', 'CE', 'Rua do Comércio', NULL, -5.199200, -39.292900, 'Preservado'),
+    (4,  'Instituição de ensino', 'Fortaleza', 'CE', 'Centro', 21.00, -3.731900, -38.526700, 'Preservado'),
+    (18, 'Cadeia', 'Quixadá', 'CE', 'Centro', NULL, NULL, NULL, NULL);
 
--- TODO: personagem
+INSERT INTO personagem (id_personagem, situacao, apelido, data_nascimento, data_falecimento_desap, municipio_origem, estado_origem) VALUES
+    (5, 'Desaparecido', 'Toinho', '1944-03-12', '1972-06-01', 'Quixadá', 'CE'),
+    (6, 'Militante local', NULL, '1948-07-02', NULL, 'Quixeramobim', 'CE'),
+    (7, 'Militar', NULL, '1930-01-15', NULL, NULL, NULL);
 
--- TODO: manifestacao
+INSERT INTO manifestacao (id_manifestacao, tipo, data) VALUES
+    (8, 'Passeata', '1968-06-21'),
+    (9, 'Assembleia', '1971-04-17');
 
--- TODO: relato
+-- Narradores: 1 e 3 estao vivos (precisam de consentimento), 2 faleceu.
+INSERT INTO relato (id_relato, texto, data_fato, id_narrador) VALUES
+    (10, 'Eu tinha dez anos quando levaram meu irmão. Fiquei com minha mãe na porta da delegacia até amanhecer.', '1971-09-14', 1),
+    (11, 'A assembleia lotou o sindicato. Todo mundo falava baixo porque havia gente de fora observando.', '1971-04-17', 2),
+    (12, 'Depois da passeata, vários colegas deixaram de aparecer na faculdade e ninguém explicava por quê.', '1968-06-22', 3),
+    (13, 'Prenderam um conhecido, mas não sei dizer quando nem onde.', NULL, 2),
+    (14, 'Meu irmão voltou quando já se falava em eleições diretas. Demorou a contar o que passou.', '1986-02-10', 3);
 
--- TODO: documento
+INSERT INTO documento (id_documento, arquivo, tipo_midia, tamanho, direitos_fonte, data_documento) VALUES
+    (15, 'passeata_1968.jpg', 'JPG', 2457600, 'Acervo familiar, uso autorizado pela família',    '1968-06-21'),
+    (16, 'ata_assembleia_1971.pdf', 'PDF', 1048576, 'Arquivo do sindicato (cópia digitalizada)',       '1971-04-17'),
+    (17, 'depoimento_maria.mp3', 'MP3', 15728640, 'Gravação do projeto, uso autorizado pela narradora', NULL);
 
 -- ---------------------------------------------------------------------
 -- 5. RELACIONAMENTOS N:M
 -- ---------------------------------------------------------------------
--- TODO: classifica
+-- Todo registro tem ao menos uma categoria (regra tratada na aplicacao).
+INSERT INTO classifica (id_categoria, id_registro) VALUES
+    (2, 1), (3, 2), (1, 2), (4, 3), (3, 4), (2, 5), (4, 6), (2, 7), (3, 8),
+    (4, 9), (2, 10), (4, 11), (3, 12), (1, 13), (1, 14), (3, 15), (4, 16),
+    (2, 17), (2, 18);
 
--- TODO: fundamenta
+-- Todo local e todo personagem tem ao menos uma fonte (regra da aplicacao).
+INSERT INTO fundamenta (id_fonte, id_registro) VALUES
+    (1, 1), (2, 2), (4, 2), (5, 3), (2, 4), (1, 5), (3, 5), (3, 6), (1, 7),
+    (1, 18), (2, 8), (5, 9), (3, 10);
 
 -- TODO: ocorre_em
 
--- TODO: passa_se_em
+INSERT INTO passa_se_em (id_relato, id_local) VALUES
+    (10, 1), (10, 2), (11, 3), (12, 4), (13, 2), (14, 1);
 
--- TODO: cita
+INSERT INTO cita (id_relato, id_personagem) VALUES
+    (10, 5), (10, 7), (11, 6), (12, 5);
 
--- TODO: vinculo
+-- Vinculos entre registros (criados pela curadoria). Documento aprovado
+-- precisa estar ligado a ao menos um registro (15 e 17).
+-- Registros com vinculo nao podem ser excluidos.
+INSERT INTO vinculo (id_registro_origem, id_registro_destino, tipo_relacao, descricao) VALUES
+    (15, 8,  'documenta', 'Fotografia da passeata'),
+    (17, 10, 'documenta', 'Gravação do depoimento'),
+    (5,  1,  'esteve preso em', NULL),
+    (10, 5,  'menciona', 'O relato cita Antônio');
 
 -- ---------------------------------------------------------------------
 -- 6. CONSENTIMENTO
