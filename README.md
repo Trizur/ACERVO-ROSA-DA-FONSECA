@@ -18,7 +18,7 @@ A aplicação atua como um acervo digital comunitário e colaborativo, preenchen
 .
 ├── python/
 │   ├── CRUD-categoria.ipynb
-│   ├── CRUD-[nome].ipynb
+│   ├── CRUD-usuario.ipynb
 │   ├── requirements.txt
 │   ├── .env-example
 │   └── .gitignore
@@ -41,7 +41,7 @@ Certifique-se de ter instalados em sua máquina:
 #### 1. Clonar o repositório
 ```bash
 git clone https://github.com/Trizur/ACERVO-ROSA-DA-FONSECA.git
-cd ROSA-DA-FONSECA
+cd ACERVO-ROSA-DA-FONSECA
 ```
 
 #### 2. Criar o banco no PostgreSQL
@@ -91,9 +91,9 @@ pip install -r requirements.txt
 #### 6. Abrir as telas
 Com o ambiente ativo, na pasta `python`:
 ```bash
-panel serve CRUD-categoria.ipynb --autoreload --show
+panel serve CRUD-<tabela>.ipynb --autoreload --show
 ```
-O navegador abre em `http://localhost:5006/CRUD-<tabela>`. Para parar o servidor, use `Ctrl+C`. O processo é o mesmo para qualquer tabela.
+O navegador abre em `http://localhost:5006/CRUD-categoria`. Para parar o servidor, use `Ctrl+C`. O processo é o mesmo para qualquer tabela.
 
 #### Quem fez qual tela
 | Responsável | Tabela | Arquivo |
@@ -109,6 +109,12 @@ Na tela de categorias:
 * **Inserir:** cadastra uma categoria (nome obrigatório e único, descrição opcional).
 * **Atualizar:** altera a categoria do ID informado.
 * **Excluir:** remove a categoria do ID informado. Uma categoria em uso por algum registro não pode ser excluída.
+
+Na tela de usuários:
+* **Consultar:** lista todos os usuários. Se o ID for informado, mostra só aquele.
+* **Inserir:** cadastra um usuário (nome e senha obrigatórios; e-mail obrigatório e único; status_conta com padrão 'Ativa', podendo ser 'Ativa', 'Inativa' ou 'Banida', e perfil inicial de colaborador conforme o fluxo do sistema).
+* **Atualizar:** altera os dados do usuário do ID informado (como nome, e-mail, senha ou status da conta).
+* **Excluir:** remove o usuário do ID informado, respeitando as restrições de integridade referencial do banco (como registros criados ou consentimentos registrados por ele).
 
 As mensagens de erro do banco (campo obrigatório, nome repetido, chave estrangeira) aparecem na própria tela.
 
