@@ -21,13 +21,9 @@ TRUNCATE
 RESTART IDENTITY CASCADE;
 
 -- ---------------------------------------------------------------------
--- 1. USUARIOS e seus perfis
--- ---------------------------------------------------------------------
--- TODO: usuario
--- =====================================================================
--- POVOAMENTO: usuario e especializações
+-- 1. USUARIOS e especializações
 -- Ids explícitos para que registro.id_autor e consentimento.id_usuario
-=====================================================================
+-- =====================================================================
 
 INSERT INTO usuario (id, nome, email, senha, status_conta) VALUES
 (1, 'Helena Albuquerque',  'helena.albuquerque@acervo.org',  'hash_demo_helena_01',  'Ativa'),
@@ -87,6 +83,7 @@ INSERT INTO narrador (id, nome, vivo) VALUES
 --   Relatos 10-14   | Documentos 15-17
 -- Regras tratadas na aplicacao e respeitadas aqui:
 --   * o administrador nunca e autor;
+--   * apenas historiadores (autores 2 e 3) criam local, personagem e manifestacao;
 --   * registro de historiador entra ja como Aprovado;
 --   * registro de colaborador so sai de Pendente com uma moderacao;
 --   * posterior_periodo = TRUE so no relato 14 (fato de 1986, apos 1985);
@@ -94,26 +91,26 @@ INSERT INTO narrador (id, nome, vivo) VALUES
 --     registro com vinculo esta excluido.
 -- ---------------------------------------------------------------------
 INSERT INTO registro (id, titulo, descricao, status, data_envio, posterior_periodo, excluido, id_autor) VALUES
-    -- Locais
-    (3,  'Antiga Cadeia Pública de Quixadá (exemplo).', 'Prédio no centro de Quixadá usado como cadeia durante o período; foi demolido (exemplo).', 'Aprovado', '2026-08-20 08:00', FALSE, FALSE, 2),
-    (2,  'Praça central de Quixadá (exemplo).', 'Praça onde ocorriam reuniões e encontros de moradores nos anos 1960 e 1970 (exemplo).', 'Aprovado', '2026-09-02 09:00', FALSE, FALSE, 4),
+    -- Locais (1 a 4 e 18) -> apenas historiadores (2 ou 3)
+    (1,  'Antiga Cadeia Pública de Quixadá (exemplo).', 'Prédio no centro de Quixadá usado como cadeia durante o período; foi demolido (exemplo).', 'Aprovado', '2026-08-20 08:00', FALSE, FALSE, 2),
+    (2,  'Praça central de Quixadá (exemplo).', 'Praça onde ocorriam reuniões e encontros de moradores nos anos 1960 e 1970 (exemplo).', 'Aprovado', '2026-09-02 09:00', FALSE, FALSE, 2),
     (3,  'Sede do sindicato rural de Quixeramobim (exemplo)', 'Local de reunião de trabalhadores rurais, onde ocorreram assembleias (exemplo).', 'Aprovado', '2026-08-22 10:30', FALSE, FALSE, 3),
-    (2,  'Antiga sede de uma faculdade no centro de Fortaleza (exemplo).', 'Instituição de ensino ligada à organização do movimento estudantil (exemplo).', 'Aprovado', '2026-09-03 11:15', FALSE, FALSE, 5),
-    (2, 'Cadeia da antiga delegacia de Quixadá (exemplo)', 'Local citado por moradores como lugar de detenções. Ainda sem coordenadas e aguardando conferência (exemplo).', 'Aprovado', '2026-11-10 13:25', FALSE, FALSE, 7),
-    -- Personagens
-    (2,  'Antônio José Sampaio ("Toinho")', 'Jovem de Quixadá apontado como desaparecido em 1972.', 'Aprovado', '2026-08-25 14:00', FALSE, FALSE, 2),
-    (2,  'Francisco de Assis Pinheiro', 'Militante sindical de Quixeramobim, organizador de assembleias de trabalhadores.', 'Aprovado', '2026-09-05 16:10', FALSE, FALSE, 6),
-    (3,  'Coronel Heitor Valadares (exemplo)', 'Oficial militar citado em relatos sobre prisões na região.', 'Aprovado', '2026-08-28 09:20', FALSE, FALSE, 3),
-    -- Manifestacoes
-    (2,  'Passeata estudantil em Fortaleza, junho de 1968', 'Passeata de estudantes pelo centro de Fortaleza.', 'Aprovado', '2026-08-30 15:00', FALSE, FALSE, 2),
-    (3,  'Assembleia sindical em Quixeramobim, abril de 1971', 'Assembleia de trabalhadores rurais realizada na sede do sindicato.', 'Aprovado', '2026-09-01 08:45', FALSE, FALSE, 3),
-    -- Relatos
+    (4,  'Antiga sede de uma faculdade no centro de Fortaleza (exemplo).', 'Instituição de ensino ligada à organização do movimento estudantil (exemplo).', 'Aprovado', '2026-09-03 11:15', FALSE, FALSE, 3),
+    (18, 'Cadeia da antiga delegacia de Quixadá (exemplo)', 'Local citado por moradores como lugar de detenções. Ainda sem coordenadas e aguardando conferência (exemplo).', 'Aprovado', '2026-11-10 13:25', FALSE, FALSE, 2),
+    -- Personagens (5 a 7) -> apenas historiadores (2 ou 3)
+    (5,  'Antônio José Sampaio ("Toinho")', 'Jovem de Quixadá apontado como desaparecido em 1972.', 'Aprovado', '2026-08-25 14:00', FALSE, FALSE, 2),
+    (6,  'Francisco de Assis Pinheiro', 'Militante sindical de Quixeramobim, organizador de assembleias de trabalhadores.', 'Aprovado', '2026-09-05 16:10', FALSE, FALSE, 3),
+    (7,  'Coronel Heitor Valadares (exemplo)', 'Oficial militar citado em relatos sobre prisões na região.', 'Aprovado', '2026-08-28 09:20', FALSE, FALSE, 3),
+    -- Manifestacoes (8 a 9) -> apenas historiadores (2 ou 3)
+    (8,  'Passeata estudantil em Fortaleza, junho de 1968', 'Passeata de estudantes pelo centro de Fortaleza.', 'Aprovado', '2026-08-30 15:00', FALSE, FALSE, 2),
+    (9,  'Assembleia sindical em Quixeramobim, abril de 1971', 'Assembleia de trabalhadores rurais realizada na sede do sindicato.', 'Aprovado', '2026-09-01 08:45', FALSE, FALSE, 3),
+    -- Relatos (10 a 14) -> podem ter outros autores conforme a regra
     (10, 'Relato de Maria das Dores Ferreira sobre a noite na delegacia', 'Depoimento sobre a prisão do irmão da narradora.', 'Aprovado', '2026-09-02 19:30', FALSE, FALSE, 4),
     (11, 'Relato de José Raimundo Nogueira sobre a assembleia de 1971', 'Lembrança de uma assembleia sindical vigiada. Narrador falecido, sem necessidade de consentimento.', 'Aprovado', '2026-09-07 20:10', FALSE, FALSE, 5),
     (12, 'Relato de Antônia Lima sobre a passeata de 1968', 'Depoimento sobre o desaparecimento de colegas após a passeata. Voltou a Pendente com a revogação do consentimento.', 'Pendente', '2026-09-10 18:00', FALSE, FALSE, 6),
     (13, 'Relato sobre prisão de um conhecido', 'Relato curto, sem data nem local definidos. Rejeitado e excluído da lista pública.', 'Rejeitado', '2026-09-28 21:00', FALSE, TRUE, 9),
     (14, 'Relato de Antônia Lima sobre o retorno do irmão', 'Relato do período de redemocratização; aguarda consentimento da narradora.', 'Pendente', '2026-10-20 17:40', TRUE, FALSE, 7),
-    -- Documentos
+    -- Documentos (15 a 17)
     (15, 'Fotografia da passeata estudantil de 1968', 'Imagem da passeata, cedida por acervo familiar.', 'Aprovado', '2026-09-13 12:00', FALSE, FALSE, 5),
     (16, 'Ata da assembleia sindical de 1971', 'Cópia digitalizada da ata. Ainda sem vínculo com outro registro, por isso segue Pendente.', 'Pendente', '2026-11-02 10:00', FALSE, FALSE, 8),
     (17, 'Gravação do depoimento de Maria das Dores Ferreira', 'Áudio do depoimento, gravado pelo projeto.', 'Aprovado', '2026-09-15 09:30', FALSE, FALSE, 3);
