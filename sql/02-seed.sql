@@ -22,7 +22,7 @@ RESTART IDENTITY CASCADE;
 
 -- ---------------------------------------------------------------------
 -- 1. USUARIOS e especializações
--- Ids explícitos para que registro.id_autor e consentimento.id_usuario
+-- Ids explícitos para que registro.id_autor e consentimento.id_usuario possam referenciá-los
 -- =====================================================================
 
 INSERT INTO usuario (id, nome, email, senha, status_conta) VALUES
@@ -93,11 +93,11 @@ INSERT INTO narrador (id, nome, vivo) VALUES
 
 INSERT INTO registro (id, titulo, descricao, status, data_envio, posterior_periodo, excluido, id_autor) VALUES
     -- Locais (1 a 4 e 18) -> apenas historiadores (2 ou 3)
-    (1,  'Antiga Cadeia Pública de Quixadá (exemplo).', 'Prédio no centro de Quixadá usado como cadeia durante o período; foi demolido (exemplo).', 'Aprovado', '2026-08-20 08:00', FALSE, FALSE, 2),
-    (2,  'Praça central de Quixadá (exemplo).', 'Praça onde ocorriam reuniões e encontros de moradores nos anos 1960 e 1970 (exemplo).', 'Aprovado', '2026-09-02 09:00', FALSE, FALSE, 2),
-    (3,  'Sede do sindicato rural de Quixeramobim (exemplo)', 'Local de reunião de trabalhadores rurais, onde ocorreram assembleias (exemplo).', 'Aprovado', '2026-08-22 10:30', FALSE, FALSE, 3),
-    (4,  'Antiga sede de uma faculdade no centro de Fortaleza (exemplo).', 'Instituição de ensino ligada à organização do movimento estudantil (exemplo).', 'Aprovado', '2026-09-03 11:15', FALSE, FALSE, 3),
-    (18, 'Cadeia da antiga delegacia de Quixadá (exemplo)', 'Local citado por moradores como lugar de detenções. Ainda sem coordenadas e aguardando conferência (exemplo).', 'Aprovado', '2026-11-10 13:25', FALSE, FALSE, 2),
+    (1,  'Antiga Cadeia Pública de Quixadá.', 'Prédio no centro de Quixadá usado como cadeia durante o período; foi demolido.', 'Aprovado', '2026-08-20 08:00', FALSE, FALSE, 2),
+    (2,  'Praça central de Quixadá', 'Praça onde ocorriam reuniões e encontros de moradores nos anos 1960 e 1970.', 'Aprovado', '2026-09-02 09:00', FALSE, FALSE, 2),
+    (3,  'Sede do sindicato rural de Quixeramobim', 'Local de reunião de trabalhadores rurais, onde ocorreram assembleias.', 'Aprovado', '2026-08-22 10:30', FALSE, FALSE, 3),
+    (4,  'Antiga sede de uma faculdade no centro de Fortaleza', 'Instituição de ensino ligada à organização do movimento estudantil.', 'Aprovado', '2026-09-03 11:15', FALSE, FALSE, 3),
+    (18, 'Cadeia da antiga delegacia de Quixadá', 'Local citado por moradores como lugar de detenções. Ainda sem coordenadas cadastradas.', 'Aprovado', '2026-11-10 13:25', FALSE, FALSE, 2),
     -- Personagens (5 a 7) -> apenas historiadores (2 ou 3)
     (5,  'Antônio José Sampaio ("Toinho")', 'Jovem de Quixadá apontado como desaparecido em 1972.', 'Aprovado', '2026-08-25 14:00', FALSE, FALSE, 2),
     (6,  'Francisco de Assis Pinheiro', 'Militante sindical de Quixeramobim, organizador de assembleias de trabalhadores.', 'Aprovado', '2026-09-05 16:10', FALSE, FALSE, 3),
@@ -147,7 +147,6 @@ INSERT INTO documento (id_documento, arquivo, tipo_midia, tamanho, direitos_font
     (15, 'passeata_1968.jpg', 'JPG', 2457600, 'Acervo familiar, uso autorizado pela família',    '1968-06-21'),
     (16, 'ata_assembleia_1971.pdf', 'PDF', 1048576, 'Arquivo do sindicato (cópia digitalizada)',       '1971-04-17'),
     (17, 'depoimento_maria.mp3', 'MP3', 15728640, 'Gravação do projeto, uso autorizado pela narradora', NULL);
->>>>>>> 3aec80e13265206f5f566dd129671a4e2a946634
 
 -- ---------------------------------------------------------------------
 -- 5. RELACIONAMENTOS N:M
@@ -163,8 +162,6 @@ INSERT INTO fundamenta (id_fonte, id_registro) VALUES
     (1, 1), (2, 2), (4, 2), (5, 3), (2, 4), (1, 5), (3, 5), (3, 6), (1, 7),
     (1, 18), (2, 8), (5, 9), (3, 10);
 
--- TODO: ocorre_em
-<<<<<<< HEAD
 INSERT INTO ocorre_em (id_local, id_manifestacao) VALUES
 (4, 8),
 (3, 9);
@@ -197,16 +194,11 @@ INSERT INTO vinculo (id_registro_origem, id_registro_destino, tipo_relacao, desc
 -- Relato 12 (narradora viva): o termo 3 foi revogado e o relato voltou a
 -- Pendente. Relato 14 (narradora viva) ainda nao tem consentimento.
 -- ---------------------------------------------------------------------
-
--- TODO: consentimento
 INSERT INTO consentimento (id, data_registro, data_revogacao, forma_registro, id_relato, id_usuario) VALUES
-(1, '2025-02-19', '2025-03-01', 'Termo assinado digitalmente', 10, 2), -- revogado
-(2, '2025-03-05', NULL,         'Termo assinado presencialmente', 10, 2), -- válido atual
-(3, '2025-02-21', '2025-03-10', 'Gravação em áudio autorizada',  12, 3); -- revogado (sem substituto)
+(1, '2026-09-03', '2026-09-20', 'Termo assinado digitalmente', 10, 2), -- revogado
+(2, '2026-09-25', NULL,         'Termo assinado presencialmente', 10, 2), -- válido atual
+(3, '2026-09-10', '2026-10-05', 'Gravação em áudio autorizada',  12, 3); -- revogado (sem substituto)
 
-SELECT setval('consentimento_id_seq', (SELECT MAX(id) FROM consentimento));
-
---consentimento_uso
 INSERT INTO consentimento_uso (id_consentimento, uso) VALUES
 (1, 'Texto'),
 (2, 'Texto'),
@@ -214,6 +206,7 @@ INSERT INTO consentimento_uso (id_consentimento, uso) VALUES
 (3, 'Texto'),
 (3, 'Imagem'),
 (3, 'Voz');
+
 -- ---------------------------------------------------------------------
 -- 7. MODERACAO e ALTERACAO
 -- Moderacao so para registros enviados por colaboradores. Nenhum curador
@@ -253,7 +246,3 @@ SELECT setval('registro_id_seq',      (SELECT MAX(id) FROM registro));
 SELECT setval('consentimento_id_seq', (SELECT MAX(id) FROM consentimento));
 
 COMMIT;
-
-
-
-
